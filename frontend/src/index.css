@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-glass-100: rgba(255, 255, 255, 0.05);
+  --color-glass-200: rgba(255, 255, 255, 0.1);
+  --color-glass-300: rgba(255, 255, 255, 0.15);
+  --color-glass-dark: rgba(15, 23, 42, 0.8);
+
+  
+  --animate-fade-in: fade-in 0.5s ease-out;
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* 2. BASE STYLES */
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    /* Deep slate background to make glass pop like image_09513c.png */
+    @apply bg-slate-950 text-white min-h-screen overflow-x-hidden;
+  }
+}
+
+/* 3. COMPONENT CLASSES (Your custom UI system) */
+@layer components {
+  /* Fixes the 'stacked' unstyled look in image_133b3d.png */
+  .dashboard-layout {
+    @apply flex h-screen w-screen overflow-hidden;
+  }
+
+  .glass {
+    @apply bg-glass-200 backdrop-blur-md border border-white/20 shadow-xl;
+  }
+  
+  .glass-dark {
+    @apply bg-glass-dark backdrop-blur-md border border-white/10 shadow-xl;
+  }
+  
+  .glass-card {
+    @apply bg-glass-dark backdrop-blur-lg border border-white/10 rounded-xl p-6 shadow-2xl;
+  }
+
+  .glass-input {
+    @apply bg-glass-100 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all;
+  }
+  
+  .glass-button {
+    @apply bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-lg hover:scale-105 transition-all duration-200 border border-white/10;
+  }
+
+  /* Table styling for WMS data */
+  .glass-table {
+    @apply w-full border-collapse;
+  }
+  
+  .glass-table th {
+    @apply bg-glass-200 text-left py-3 px-4 font-semibold text-xs uppercase tracking-widest border-b border-white/20;
+  }
+
+  /* Sidebar styling */
+  .sidebar-container {
+    @apply w-64 h-full bg-glass-dark backdrop-blur-2xl border-r border-white/5;
+  }
+
+  .sidebar-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-white/70 hover:bg-white/5 hover:text-white transition-all cursor-pointer;
+  }
+}
+
+/* 4. UTILITY OVERRIDES */
+@layer utilities {
+  .glass-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .glass-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-white/20 rounded-full hover:bg-white/40;
+  }
+}
