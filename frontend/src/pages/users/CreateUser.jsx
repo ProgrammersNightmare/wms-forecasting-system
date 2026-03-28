@@ -12,6 +12,8 @@ export const CreateUser = () => {
     email: '',
     password: '',
     role: 'Staff',
+    department: '',
+    phone: ''
   })
   const [errors, setErrors] = useState({})
 
@@ -35,7 +37,8 @@ export const CreateUser = () => {
     setLoading(true)
     try {
       await userAPI.create(formData)
-      navigate('/users')
+      // FIXED: Changed from /users to /dashboard/users
+      navigate('/dashboard/users')
     } catch (error) {
       setErrors({ submit: error.response?.data?.message || 'Failed to create user' })
     } finally {
@@ -51,8 +54,9 @@ export const CreateUser = () => {
 
   return (
     <div className="page-container max-w-2xl mx-auto">
+      {/* FIXED: Changed from /users to /dashboard/users */}
       <button
-        onClick={() => navigate('/users')}
+        onClick={() => navigate('/dashboard/users')}
         className="glass-button-secondary flex items-center gap-2 mb-6"
       >
         <ArrowLeft size={18} />
@@ -77,72 +81,101 @@ export const CreateUser = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium mb-2 text-white/80">Username *</label>
-            <input
-              type="text"
-              name="username"
-              value={formData.username}
-              onChange={handleChange}
-              className={`w-full glass-input ${errors.username ? 'border-red-500' : ''}`}
-              placeholder="Enter username"
-            />
-            {errors.username && <p className="mt-1 text-sm text-red-400">{errors.username}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2 text-white/80">Email *</label>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              className={`w-full glass-input ${errors.email ? 'border-red-500' : ''}`}
-              placeholder="user@example.com"
-            />
-            {errors.email && <p className="mt-1 text-sm text-red-400">{errors.email}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2 text-white/80">Password *</label>
-            <div className="relative">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium mb-2 text-white/80">Username *</label>
               <input
-                type={showPassword ? 'text' : 'password'}
-                name="password"
-                value={formData.password}
+                type="text"
+                name="username"
+                value={formData.username}
                 onChange={handleChange}
-                className={`w-full glass-input pr-10 ${errors.password ? 'border-red-500' : ''}`}
-                placeholder="••••••••"
+                className={`w-full glass-input ${errors.username ? 'border-red-500' : ''}`}
+                placeholder="Enter username"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+              {errors.username && <p className="mt-1 text-sm text-red-400">{errors.username}</p>}
             </div>
-            {errors.password && <p className="mt-1 text-sm text-red-400">{errors.password}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-2 text-white/80">Role *</label>
-            <select
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              className="w-full glass-input"
-            >
-              <option value="Staff" className="bg-slate-800">Staff</option>
-              <option value="Manager" className="bg-slate-800">Manager</option>
-              <option value="Admin" className="bg-slate-800">Admin</option>
-            </select>
+            <div>
+              <label className="block text-sm font-medium mb-2 text-white/80">Email *</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                className={`w-full glass-input ${errors.email ? 'border-red-500' : ''}`}
+                placeholder="user@example.com"
+              />
+              {errors.email && <p className="mt-1 text-sm text-red-400">{errors.email}</p>}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2 text-white/80">Department</label>
+              <input
+                type="text"
+                name="department"
+                value={formData.department}
+                onChange={handleChange}
+                className="w-full glass-input"
+                placeholder="e.g., Operations, HR, Warehouse"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2 text-white/80">Phone</label>
+              <input
+                type="tel"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                className="w-full glass-input"
+                placeholder="+1234567890"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium mb-2 text-white/80">Password *</label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={`w-full glass-input pr-10 ${errors.password ? 'border-red-500' : ''}`}
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              {errors.password && <p className="mt-1 text-sm text-red-400">{errors.password}</p>}
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium mb-2 text-white/80">Role *</label>
+              <select
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+                className="w-full glass-input"
+              >
+                <option value="Staff" className="bg-slate-800">Staff</option>
+                <option value="Manager" className="bg-slate-800">Manager</option>
+                <option value="Admin" className="bg-slate-800">Admin</option>
+                <option value="ContentCreator" className="bg-slate-800">Content Creator</option>
+                <option value="HR" className="bg-slate-800">HR</option>
+              </select>
+            </div>
           </div>
 
           <div className="flex justify-end gap-4 pt-4 border-t border-white/10">
+            {/* FIXED: Changed from /users to /dashboard/users */}
             <button
               type="button"
-              onClick={() => navigate('/users')}
+              onClick={() => navigate('/dashboard/users')}
               className="glass-button-secondary"
             >
               Cancel

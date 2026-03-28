@@ -1,5 +1,4 @@
 const jwt = require('jsonwebtoken');
-const { User } = require('../models');
 
 const authenticate = async (req, res, next) => {
   try {
@@ -11,9 +10,15 @@ const authenticate = async (req, res, next) => {
 
     const token = authHeader.substring(7);
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    
-    const user = await User.findByPk(decoded.id, {
-      attributes: ['id', 'username', 'email', 'role', 'is_active']
+
+    // Use the User model from req.db (tenant-specific database)
+    // This is set by the tenant middleware
+    if (!req.db || !req.db.User) {
+      return res.status(500).json({ message: 'Database not initialized' });
+    }
+
+    const user = await req.db.User.findByPk(decoded.id, {
+      attributes: ['id', 'username', 'email', 'role', 'is_active', 'department', 'phone']
     });
 
     if (!user) {
@@ -27,6 +32,7 @@ const authenticate = async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
+    console.error('Auth middleware error:', error);
     if (error.name === 'JsonWebTokenError') {
       return res.status(401).json({ message: 'Invalid token' });
     }

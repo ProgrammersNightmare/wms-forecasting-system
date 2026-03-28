@@ -6,33 +6,43 @@
   --color-glass-300: rgba(255, 255, 255, 0.15);
   --color-glass-dark: rgba(15, 23, 42, 0.8);
 
-  
   --animate-fade-in: fade-in 0.5s ease-out;
+  --animate-shake: shake 0.3s ease-in-out;
+  --animate-pulse-slow: pulse-slow 4s ease-in-out infinite;
+  --animate-gradient-shift: gradient-shift 3s ease infinite;
 
   @keyframes fade-in {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  @keyframes pulse-slow {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.05); }
+  }
+
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
 }
 
-/* 2. BASE STYLES */
 @layer base {
-  html, body {
+  html, body, #root {
     margin: 0;
     padding: 0;
     font-family: 'Inter', system-ui, sans-serif;
-    /* Deep slate background to make glass pop like image_09513c.png */
-    @apply bg-slate-950 text-white min-h-screen overflow-x-hidden;
+    @apply bg-slate-950 text-white min-h-screen;
   }
 }
 
-/* 3. COMPONENT CLASSES (Your custom UI system) */
 @layer components {
-  /* Fixes the 'stacked' unstyled look in image_133b3d.png */
-  .dashboard-layout {
-    @apply flex h-screen w-screen overflow-hidden;
-  }
-
   .glass {
     @apply bg-glass-200 backdrop-blur-md border border-white/20 shadow-xl;
   }
@@ -53,7 +63,6 @@
     @apply bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-lg hover:scale-105 transition-all duration-200 border border-white/10;
   }
 
-  /* Table styling for WMS data */
   .glass-table {
     @apply w-full border-collapse;
   }
@@ -62,17 +71,38 @@
     @apply bg-glass-200 text-left py-3 px-4 font-semibold text-xs uppercase tracking-widest border-b border-white/20;
   }
 
-  /* Sidebar styling */
-  .sidebar-container {
-    @apply w-64 h-full bg-glass-dark backdrop-blur-2xl border-r border-white/5;
+  .glass-card-enhanced {
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    box-shadow: 
+      0 25px 50px -12px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.05);
   }
 
-  .sidebar-item {
-    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-white/70 hover:bg-white/5 hover:text-white transition-all cursor-pointer;
+  .metric-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .metric-card:hover::before {
+    opacity: 1;
   }
 }
 
-/* 4. UTILITY OVERRIDES */
 @layer utilities {
   .glass-scrollbar::-webkit-scrollbar {
     width: 6px;
@@ -80,4 +110,66 @@
   .glass-scrollbar::-webkit-scrollbar-thumb {
     @apply bg-white/20 rounded-full hover:bg-white/40;
   }
+
+  .animate-fade-in {
+    animation: fade-in 0.5s ease-out;
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .animate-shake {
+    animation: shake 0.3s ease-in-out;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse-slow 4s ease-in-out infinite;
+  }
+
+  .animate-gradient-shift {
+    animation: gradient-shift 3s ease infinite;
+    background-size: 200% 200%;
+  }
+
+  .transition-all-smooth {
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+  }
+
+  .focus-ring {
+    transition: box-shadow 0.2s ease;
+  }
+
+  .text-gradient {
+    background-size: 200% 200%;
+    animation: gradient-shift 3s ease infinite;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+input[type="checkbox"]:checked + div {
+  background-color: rgb(59, 130, 246);
+  border-color: rgb(59, 130, 246);
+}
+
+.glass-input-enhanced {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: white;
+  transition: all 0.2s;
+}
+
+.glass-input-enhanced:focus {
+  outline: none;
+  border-color: rgba(59, 130, 246, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }

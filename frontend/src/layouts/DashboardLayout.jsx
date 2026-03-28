@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { Sidebar } from '../components/Sidebar'
 import { Navbar } from '../components/Navbar'
 import { ProtectedRoute } from '../components/ProtectedRoute'
 
-// Pages
+// Existing pages
 import { Dashboard } from '../pages/Dashboard'
 import { InventoryList } from '../pages/inventory/InventoryList'
 import { AddInventory } from '../pages/inventory/AddInventory'
@@ -18,21 +18,61 @@ import { Reports } from '../pages/reports/Reports'
 import { Forecast } from '../pages/forecast/Forecast'
 import { AuditLogs } from '../pages/audit/AuditLogs'
 import { Settings } from '../pages/settings/Settings'
+import { BlogManagement } from '../pages/blog/BlogManagement'
+import { CreateBlogPost } from '../pages/blog/CreateBlogPost'
+import { EditBlogPost } from '../pages/blog/EditBlogPost'
+import { JobManagement } from '../pages/jobs/JobManagement'
+import { CreateJob } from '../pages/jobs/CreateJob'
+import { EditJob } from '../pages/jobs/EditJob'
+import { CompanyManagement } from '../pages/company/CompanyManagement'
+import { ContactMessages } from '../pages/contact/ContactMessages'
+import { Conversations } from '../pages/conversations/Conversations'
+
+// New pages
+import { LocationManagement } from '../pages/locations/LocationManagement'
+import { CreateLocation } from '../pages/locations/CreateLocation'
+import { EditLocation } from '../pages/locations/EditLocation'
+import { JobApplications } from '../pages/jobs/JobApplications'
+import { ServiceManagement } from '../pages/services/ServiceManagement'
+import { CreateService } from '../pages/services/CreateService'
+import { EditService } from '../pages/services/EditService'
+import { TestimonialManagement } from '../pages/testimonials/TestimonialManagement'
+import { CreateTestimonial } from '../pages/testimonials/CreateTestimonial'
+import { EditTestimonial } from '../pages/testimonials/EditTestimonial'
 
 const routeTitles = {
-  '/': 'Dashboard',
-  '/inventory': 'Inventory Management',
-  '/inventory/add': 'Add Inventory',
-  '/inventory/edit': 'Edit Inventory',
-  '/transactions': 'Transactions',
-  '/transactions/stock-in': 'Stock In',
-  '/transactions/stock-out': 'Stock Out',
-  '/users': 'User Management',
-  '/users/create': 'Create User',
-  '/reports': 'Reports',
-  '/forecast': 'Demand Forecasting',
-  '/audit': 'Audit Logs',
-  '/settings': 'Settings',
+  '/dashboard': 'Dashboard',
+  '/dashboard/inventory': 'Inventory Management',
+  '/dashboard/inventory/add': 'Add Inventory',
+  '/dashboard/inventory/edit': 'Edit Inventory',
+  '/dashboard/transactions': 'Transactions',
+  '/dashboard/transactions/stock-in': 'Stock In',
+  '/dashboard/transactions/stock-out': 'Stock Out',
+  '/dashboard/users': 'User Management',
+  '/dashboard/users/create': 'Create User',
+  '/dashboard/reports': 'Reports',
+  '/dashboard/forecast': 'Demand Forecasting',
+  '/dashboard/audit': 'Audit Logs',
+  '/dashboard/settings': 'Settings',
+  '/dashboard/blog': 'Blog Management',
+  '/dashboard/blog/create': 'Create Blog Post',
+  '/dashboard/blog/edit': 'Edit Blog Post',
+  '/dashboard/jobs': 'Job Management',
+  '/dashboard/jobs/create': 'Create Job Opening',
+  '/dashboard/jobs/edit': 'Edit Job Opening',
+  '/dashboard/jobs/applications': 'Job Applications',
+  '/dashboard/company': 'Company Information',
+  '/dashboard/contact-messages': 'Contact Messages',
+  '/dashboard/conversations': 'Messages',
+  '/dashboard/locations': 'Locations',
+  '/dashboard/locations/create': 'Add Location',
+  '/dashboard/locations/edit': 'Edit Location',
+  '/dashboard/services': 'Services',
+  '/dashboard/services/create': 'Add Service',
+  '/dashboard/services/edit': 'Edit Service',
+  '/dashboard/testimonials': 'Testimonials',
+  '/dashboard/testimonials/create': 'Add Testimonial',
+  '/dashboard/testimonials/edit': 'Edit Testimonial',
 }
 
 export const DashboardLayout = () => {
@@ -41,22 +81,34 @@ export const DashboardLayout = () => {
 
   useEffect(() => {
     const path = location.pathname
-    const title = routeTitles[path] || 
-      (path.startsWith('/inventory/edit') ? 'Edit Inventory' : 'Dashboard')
+    let title = routeTitles[path]
+    
+    if (!title) {
+      if (path.startsWith('/dashboard/inventory/edit')) title = 'Edit Inventory'
+      else if (path.startsWith('/dashboard/blog/edit')) title = 'Edit Blog Post'
+      else if (path.startsWith('/dashboard/jobs/edit')) title = 'Edit Job Opening'
+      else if (path.startsWith('/dashboard/locations/edit')) title = 'Edit Location'
+      else if (path.startsWith('/dashboard/services/edit')) title = 'Edit Service'
+      else if (path.startsWith('/dashboard/testimonials/edit')) title = 'Edit Testimonial'
+      else if (path.startsWith('/dashboard/jobs/') && path.includes('/applications')) title = 'Job Applications'
+      else title = 'Dashboard'
+    }
+    
     setPageTitle(title)
   }, [location])
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex h-screen overflow-hidden bg-slate-950">
       <Sidebar />
       
-      <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col h-screen overflow-hidden">
         <Navbar title={pageTitle} />
         
         <main className="flex-1 overflow-y-auto glass-scrollbar p-6">
           <Routes>
             <Route path="/" element={<Dashboard />} />
             
+            {/* Inventory */}
             <Route path="/inventory" element={
               <ProtectedRoute requiredPermission="view_inventory">
                 <InventoryList />
@@ -73,6 +125,7 @@ export const DashboardLayout = () => {
               </ProtectedRoute>
             } />
             
+            {/* Transactions */}
             <Route path="/transactions" element={
               <ProtectedRoute requiredPermission="view_transaction">
                 <Transactions />
@@ -89,6 +142,7 @@ export const DashboardLayout = () => {
               </ProtectedRoute>
             } />
             
+            {/* Users */}
             <Route path="/users" element={
               <ProtectedRoute requiredRole="Admin">
                 <Users />
@@ -100,25 +154,146 @@ export const DashboardLayout = () => {
               </ProtectedRoute>
             } />
             
+            {/* Reports & Forecast */}
             <Route path="/reports" element={
               <ProtectedRoute requiredPermission="view_reports">
                 <Reports />
               </ProtectedRoute>
             } />
-            
             <Route path="/forecast" element={
               <ProtectedRoute requiredPermission="view_forecast">
                 <Forecast />
               </ProtectedRoute>
             } />
             
+            {/* Audit */}
             <Route path="/audit" element={
               <ProtectedRoute requiredRole="Admin">
                 <AuditLogs />
               </ProtectedRoute>
             } />
             
+            {/* Settings */}
             <Route path="/settings" element={<Settings />} />
+            
+            {/* Blog */}
+            <Route path="/blog" element={
+              <ProtectedRoute requiredPermission="manage_blog">
+                <BlogManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/blog/create" element={
+              <ProtectedRoute requiredPermission="manage_blog">
+                <CreateBlogPost />
+              </ProtectedRoute>
+            } />
+            <Route path="/blog/edit/:id" element={
+              <ProtectedRoute requiredPermission="manage_blog">
+                <EditBlogPost />
+              </ProtectedRoute>
+            } />
+            
+            {/* Jobs */}
+            <Route path="/jobs" element={
+              <ProtectedRoute requiredPermission="manage_jobs">
+                <JobManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/jobs/create" element={
+              <ProtectedRoute requiredPermission="manage_jobs">
+                <CreateJob />
+              </ProtectedRoute>
+            } />
+            <Route path="/jobs/edit/:id" element={
+              <ProtectedRoute requiredPermission="manage_jobs">
+                <EditJob />
+              </ProtectedRoute>
+            } />
+            <Route path="/jobs/applications" element={
+              <ProtectedRoute requiredPermission="manage_jobs">
+                <JobApplications />
+              </ProtectedRoute>
+            } />
+            <Route path="/jobs/:jobId/applications" element={
+              <ProtectedRoute requiredPermission="manage_jobs">
+                <JobApplications />
+              </ProtectedRoute>
+            } />
+            
+            {/* Company */}
+            <Route path="/company" element={
+              <ProtectedRoute requiredPermission="manage_company">
+                <CompanyManagement />
+              </ProtectedRoute>
+            } />
+            
+            {/* Contact Messages */}
+            <Route path="/contact-messages" element={
+              <ProtectedRoute requiredRole="Admin">
+                <ContactMessages />
+              </ProtectedRoute>
+            } />
+            
+            {/* Conversations */}
+            <Route path="/conversations" element={
+              <ProtectedRoute requiredPermission="send_messages">
+                <Conversations />
+              </ProtectedRoute>
+            } />
+            
+            {/* Locations */}
+            <Route path="/locations" element={
+              <ProtectedRoute requiredPermission="manage_company">
+                <LocationManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/locations/create" element={
+              <ProtectedRoute requiredPermission="manage_company">
+                <CreateLocation />
+              </ProtectedRoute>
+            } />
+            <Route path="/locations/:id/edit" element={
+              <ProtectedRoute requiredPermission="manage_company">
+                <EditLocation />
+              </ProtectedRoute>
+            } />
+            
+            {/* Services */}
+            <Route path="/services" element={
+              <ProtectedRoute requiredPermission="manage_blog">
+                <ServiceManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/services/create" element={
+              <ProtectedRoute requiredPermission="manage_blog">
+                <CreateService />
+              </ProtectedRoute>
+            } />
+            <Route path="/services/:id/edit" element={
+              <ProtectedRoute requiredPermission="manage_blog">
+                <EditService />
+              </ProtectedRoute>
+            } />
+            
+            {/* Testimonials */}
+            <Route path="/testimonials" element={
+              <ProtectedRoute requiredPermission="manage_blog">
+                <TestimonialManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/testimonials/create" element={
+              <ProtectedRoute requiredPermission="manage_blog">
+                <CreateTestimonial />
+              </ProtectedRoute>
+            } />
+            <Route path="/testimonials/:id/edit" element={
+              <ProtectedRoute requiredPermission="manage_blog">
+                <EditTestimonial />
+              </ProtectedRoute>
+            } />
+            
+            {/* Catch all */}
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </main>
       </div>

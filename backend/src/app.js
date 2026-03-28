@@ -1,76 +1,147 @@
 const express = require('express');
 const cors = require('cors');
-const { sequelize } = require('./models');
+const dotenv = require('dotenv');
+
+dotenv.config();
+
+// Import database configurations
+const { masterSequelize, defaultSequelize, testConnection } = require('./config/database');
+
+// Import middleware
+const { tenantMiddleware } = require('./middleware/tenant');
 
 // Import routes
 const authRoutes = require('./routes/auth');
+const userRoutes = require('./routes/users');
 const inventoryRoutes = require('./routes/inventory');
 const transactionRoutes = require('./routes/transactions');
-const userRoutes = require('./routes/users');
+const dashboardRoutes = require('./routes/dashboard');
 const forecastRoutes = require('./routes/forecast');
-const reportRoutes = require('./routes/reports');
+const blogRoutes = require('./routes/blog');
+const companyRoutes = require('./routes/company');
+const contactRoutes = require('./routes/contact');
+const jobRoutes = require('./routes/jobs');
 const auditRoutes = require('./routes/audit');
+const reportRoutes = require('./routes/reports');
+const publicRoutes = require('./routes/public');
+const conversationRoutes = require('./routes/conversations');
+const locationRoutes = require('./routes/locations');
+const serviceRoutes = require('./routes/services');
+const testimonialRoutes = require('./routes/testimonials');
+const platformRoutes = require('./routes/platform');
 
 const app = express();
 
 // Middleware
-app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
-  credentials: true
-}));
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Request logging (development)
-if (process.env.NODE_ENV === 'development') {
-  app.use((req, res, next) => {
-    console.log(`${req.method} ${req.path}`);
-    next();
-  });
-}
+// ==========================================
+// PLATFORM ROUTES (Public, no tenant needed)
+// ==========================================
+app.use('/api/platform', platformRoutes);
 
-// API Routes
+// ==========================================
+// PUBLIC ROUTES (No tenant required)
+// ==========================================
+app.use('/api/public', publicRoutes);
+
+// ==========================================
+// HEALTH CHECK (No tenant required)
+// ==========================================
+app.get('/api/health', (req, res) => {
+  res.json({ 
+    status: 'OK', 
+    message: 'WMS System Running',
+    multiTenant: true,
+    timestamp: new Date().toISOString()
+  });
+});
+
+// ==========================================
+// TENANT MIDDLEWARE (Applied to all routes below)
+// ==========================================
+app.use('/api', tenantMiddleware);
+
+// ==========================================
+// PROTECTED ROUTES (Require tenant context)
+// ==========================================
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/transactions', transactionRoutes);
-app.use('/api/users', userRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/forecast', forecastRoutes);
-app.use('/api/reports', reportRoutes);
+app.use('/api/blog', blogRoutes);
+app.use('/api/company', companyRoutes);
+app.use('/api/contact', contactRoutes);
+app.use('/api/jobs', jobRoutes);
 app.use('/api/audit-logs', auditRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/conversations', conversationRoutes);
+app.use('/api/locations', locationRoutes);
+app.use('/api/services', serviceRoutes);
+app.use('/api/testimonials', testimonialRoutes);
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', timestamp: new Date().toISOString() });
+// Debug endpoint to check tenant resolution
+app.get('/api/debug/tenant', (req, res) => {
+  res.json({
+    success: true,
+    tenant: req.tenant ? {
+      id: req.tenant.id,
+      subdomain: req.tenant.subdomain,
+      databaseName: req.tenant.databaseName,
+      companyName: req.tenant.companyName,
+      status: req.tenant.status,
+      plan: req.tenant.plan
+    } : null,
+    database: req.db ? 'Connected' : 'Not connected',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Error handling
+app.use((err, req, res, next) => {
+  console.error('ERROR:', err.message);
+  console.error(err.stack);
+  res.status(500).json({ 
+    success: false,
+    message: 'Something went wrong!', 
+    error: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error'
+  });
 });
 
 // 404 handler
 app.use((req, res) => {
-  res.status(404).json({ message: 'Route not found' });
-});
-
-// Error handler
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ 
-    message: 'Something went wrong!',
-    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+  res.status(404).json({
+    success: false,
+    message: 'Route not found'
   });
 });
 
-// Database connection and sync
-const initializeDatabase = async () => {
+// ==========================================
+// INITIALIZATION
+// ==========================================
+const initializeApp = async () => {
   try {
-    await sequelize.authenticate();
-    console.log('✅ Database connected successfully.');
+    // Test all database connections
+    await testConnection();
     
-    // Sync models (alter: true for development, force: false for production)
-    await sequelize.sync({ alter: true });
-    console.log('✅ Models synchronized.');
+    // Sync master database (tenants, subscriptions)
+    // Use alter: true in development, false in production
+    const alterMode = process.env.NODE_ENV === 'development';
+    await masterSequelize.sync({ alter: alterMode });
+    console.log('✅ Master database synchronized.');
+    
+    // Note: We don't sync default database here anymore
+    // It's synced on-demand via tenant middleware or when needed
+    
+    return app;
   } catch (error) {
-    console.error('❌ Unable to connect to the database:', error);
+    console.error('❌ Failed to initialize app:', error);
+    throw error;
   }
 };
 
-initializeDatabase();
-
-module.exports = app;
+module.exports = { app, initializeApp };

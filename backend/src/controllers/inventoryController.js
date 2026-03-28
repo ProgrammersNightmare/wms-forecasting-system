@@ -1,8 +1,9 @@
-const { Inventory, Transaction } = require('../models');
 const { Op } = require('sequelize');
 
 exports.getAll = async (req, res) => {
   try {
+    const { Inventory } = req.db;
+    
     const inventory = await Inventory.findAll({
       where: { is_active: true },
       order: [['created_at', 'DESC']]
@@ -15,6 +16,8 @@ exports.getAll = async (req, res) => {
 
 exports.getById = async (req, res) => {
   try {
+    const { Inventory } = req.db;
+    
     const item = await Inventory.findByPk(req.params.id);
     if (!item) {
       return res.status(404).json({ message: 'Item not found' });
@@ -27,7 +30,8 @@ exports.getById = async (req, res) => {
 
 exports.create = async (req, res) => {
   try {
-    const { name, sku, quantity, unit_price, location, description } = req.body;
+    const { Inventory } = req.db;
+    const { name, sku, quantity, unit_price, location, description, min_stock_level } = req.body;
     
     const existingSku = await Inventory.findOne({ where: { sku } });
     if (existingSku) {
@@ -40,7 +44,8 @@ exports.create = async (req, res) => {
       quantity: quantity || 0,
       unit_price,
       location,
-      description
+      description,
+      min_stock_level: min_stock_level || 10
     });
 
     res.status(201).json(item);
@@ -51,12 +56,13 @@ exports.create = async (req, res) => {
 
 exports.update = async (req, res) => {
   try {
+    const { Inventory } = req.db;
     const item = await Inventory.findByPk(req.params.id);
     if (!item) {
       return res.status(404).json({ message: 'Item not found' });
     }
 
-    const { name, sku, quantity, unit_price, location, description } = req.body;
+    const { name, sku, quantity, unit_price, location, description, min_stock_level } = req.body;
     
     if (sku && sku !== item.sku) {
       const existingSku = await Inventory.findOne({ where: { sku } });
@@ -71,7 +77,8 @@ exports.update = async (req, res) => {
       quantity: quantity !== undefined ? quantity : item.quantity,
       unit_price: unit_price || item.unit_price,
       location: location || item.location,
-      description: description !== undefined ? description : item.description
+      description: description !== undefined ? description : item.description,
+      min_stock_level: min_stock_level !== undefined ? min_stock_level : item.min_stock_level
     });
 
     res.json(item);
@@ -82,6 +89,7 @@ exports.update = async (req, res) => {
 
 exports.delete = async (req, res) => {
   try {
+    const { Inventory } = req.db;
     const item = await Inventory.findByPk(req.params.id);
     if (!item) {
       return res.status(404).json({ message: 'Item not found' });
@@ -96,6 +104,9 @@ exports.delete = async (req, res) => {
 
 exports.getLowStock = async (req, res) => {
   try {
+    const { Inventory, sequelize } = req.db;
+    const { Op } = require('sequelize');
+    
     const items = await Inventory.findAll({
       where: {
         is_active: true,

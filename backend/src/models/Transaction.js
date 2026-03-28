@@ -1,5 +1,4 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
+module.exports = (sequelize, DataTypes) => {
 
 const Transaction = sequelize.define('Transaction', {
   id: {
@@ -42,6 +41,11 @@ const Transaction = sequelize.define('Transaction', {
     type: DataTypes.TEXT,
     allowNull: true
   },
+  receipt_number: {
+    type: DataTypes.STRING(50),
+    allowNull: true,
+    unique: true
+  },
   previous_quantity: {
     type: DataTypes.INTEGER,
     allowNull: true
@@ -57,4 +61,5 @@ const Transaction = sequelize.define('Transaction', {
   updatedAt: 'updated_at'
 });
 
-module.exports = Transaction;
+  return Transaction;
+};

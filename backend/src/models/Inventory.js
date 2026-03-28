@@ -1,5 +1,4 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
+module.exports = (sequelize, DataTypes) => {
 
 const Inventory = sequelize.define('Inventory', {
   id: {
@@ -52,4 +51,5 @@ const Inventory = sequelize.define('Inventory', {
   updatedAt: 'updated_at'
 });
 
-module.exports = Inventory;
+  return Inventory;
+};

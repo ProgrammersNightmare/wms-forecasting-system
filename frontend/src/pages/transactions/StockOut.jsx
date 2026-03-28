@@ -58,7 +58,7 @@ export const StockOut = () => {
         quantity: parseInt(formData.quantity),
         type: 'OUT',
       })
-      navigate('/transactions')
+      navigate('/dashboard/transactions')
     } catch (error) {
       setErrors({ submit: error.response?.data?.message || 'Failed to create transaction' })
     } finally {
@@ -85,7 +85,7 @@ export const StockOut = () => {
   return (
     <div className="page-container max-w-2xl mx-auto">
       <button
-        onClick={() => navigate('/transactions')}
+        onClick={() => navigate('/dashboard/transactions')}
         className="glass-button-secondary flex items-center gap-2 mb-6"
       >
         <ArrowLeft size={18} />
@@ -192,7 +192,7 @@ export const StockOut = () => {
           <div className="flex justify-end gap-4 pt-4 border-t border-white/10">
             <button
               type="button"
-              onClick={() => navigate('/transactions')}
+              onClick={() => navigate('/dashboard/transactions')}
               className="glass-button-secondary"
             >
               Cancel

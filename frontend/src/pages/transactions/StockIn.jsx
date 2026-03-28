@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowDownLeft, Package } from 'lucide-react'
+import { ArrowLeft, ArrowDownLeft, Package, Printer, CheckCircle } from 'lucide-react'
 import { inventoryAPI, transactionAPI } from '../../api/axios'
 
 export const StockIn = () => {
@@ -8,6 +8,8 @@ export const StockIn = () => {
   const [inventory, setInventory] = useState([])
   const [loading, setLoading] = useState(false)
   const [fetchingInventory, setFetchingInventory] = useState(true)
+  const [showReceipt, setShowReceipt] = useState(false)
+  const [receiptData, setReceiptData] = useState(null)
   const [formData, setFormData] = useState({
     inventory_id: '',
     quantity: '',
@@ -48,12 +50,14 @@ export const StockIn = () => {
 
     setLoading(true)
     try {
-      await transactionAPI.create({
+      const response = await transactionAPI.create({
         ...formData,
         quantity: parseInt(formData.quantity),
         type: 'IN',
       })
-      navigate('/transactions')
+      
+      setReceiptData(response.data.receipt)
+      setShowReceipt(true)
     } catch (error) {
       setErrors({ submit: error.response?.data?.message || 'Failed to create transaction' })
     } finally {
@@ -67,6 +71,10 @@ export const StockIn = () => {
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }))
   }
 
+  const printReceipt = () => {
+    window.print()
+  }
+
   const selectedItem = inventory.find(item => item.id === parseInt(formData.inventory_id))
 
   if (fetchingInventory) {
@@ -77,10 +85,81 @@ export const StockIn = () => {
     )
   }
 
+  if (showReceipt && receiptData) {
+    return (
+      <div className="page-container max-w-2xl mx-auto">
+        <div className="glass-card print:shadow-none print:border-none" id="receipt">
+          <div className="text-center mb-6 border-b border-white/10 pb-6">
+            <div className="w-16 h-16 mx-auto rounded-full bg-green-500/20 flex items-center justify-center mb-4">
+              <CheckCircle size={32} className="text-green-400" />
+            </div>
+            <h2 className="text-2xl font-bold text-green-400">Stock In Successful</h2>
+            <p className="text-white/60 mt-2">Receipt #{receiptData.number}</p>
+          </div>
+
+          <div className="space-y-4 mb-6">
+            <div className="flex justify-between py-2 border-b border-white/5">
+              <span className="text-white/60">Date</span>
+              <span className="font-medium">{new Date(receiptData.date).toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-white/5">
+              <span className="text-white/60">Item</span>
+              <span className="font-medium">{receiptData.item}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-white/5">
+              <span className="text-white/60">SKU</span>
+              <span className="font-medium font-mono">{receiptData.sku}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-white/5">
+              <span className="text-white/60">Quantity</span>
+              <span className="font-bold text-green-400">+{receiptData.quantity}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-white/5">
+              <span className="text-white/60">Previous Stock</span>
+              <span className="font-medium">{receiptData.previous_stock}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-white/5">
+              <span className="text-white/60">New Stock</span>
+              <span className="font-bold text-blue-400">{receiptData.new_stock}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-white/5">
+              <span className="text-white/60">Unit Price</span>
+              <span className="font-medium">${receiptData.unit_price}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-white/5">
+              <span className="text-white/60">Total Value</span>
+              <span className="font-bold">${receiptData.total_value.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between py-2">
+              <span className="text-white/60">Processed By</span>
+              <span className="font-medium">{receiptData.processed_by}</span>
+            </div>
+          </div>
+
+          <div className="flex gap-4 print:hidden">
+            <button
+              onClick={printReceipt}
+              className="flex-1 glass-button flex items-center justify-center gap-2"
+            >
+              <Printer size={18} />
+              Print Receipt
+            </button>
+            <button
+              onClick={() => navigate('/dashboard/transactions')}
+              className="flex-1 glass-button-secondary"
+            >
+              Back to Transactions
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="page-container max-w-2xl mx-auto">
       <button
-        onClick={() => navigate('/transactions')}
+        onClick={() => navigate('/dashboard/transactions')}
         className="glass-button-secondary flex items-center gap-2 mb-6"
       >
         <ArrowLeft size={18} />
@@ -176,7 +255,7 @@ export const StockIn = () => {
           <div className="flex justify-end gap-4 pt-4 border-t border-white/10">
             <button
               type="button"
-              onClick={() => navigate('/transactions')}
+              onClick={() => navigate('/dashboard/transactions')}
               className="glass-button-secondary"
             >
               Cancel

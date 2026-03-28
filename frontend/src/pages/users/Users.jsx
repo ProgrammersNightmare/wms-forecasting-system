@@ -67,7 +67,8 @@ export const Users = () => {
           />
         </div>
         
-        <Link to="/users/create" className="glass-button flex items-center gap-2">
+        {/* FIXED: Changed from /users/create to /dashboard/users/create */}
+        <Link to="/dashboard/users/create" className="glass-button flex items-center gap-2">
           <Plus size={18} />
           Create User
         </Link>

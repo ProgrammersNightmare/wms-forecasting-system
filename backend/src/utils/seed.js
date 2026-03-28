@@ -11,7 +11,9 @@ const seedDatabase = async () => {
       username: 'admin',
       email: 'admin@example.com',
       password: 'password',
-      role: 'Admin'
+      role: 'Admin',
+      department: 'Management',
+      phone: '+1234567890'
     });
     console.log('✅ Admin user created');
 
@@ -20,7 +22,9 @@ const seedDatabase = async () => {
       username: 'manager',
       email: 'manager@example.com',
       password: 'password',
-      role: 'Manager'
+      role: 'Manager',
+      department: 'Operations',
+      phone: '+1234567891'
     });
     console.log('✅ Manager user created');
 
@@ -29,9 +33,33 @@ const seedDatabase = async () => {
       username: 'staff',
       email: 'staff@example.com',
       password: 'password',
-      role: 'Staff'
+      role: 'Staff',
+      department: 'Warehouse',
+      phone: '+1234567892'
     });
     console.log('✅ Staff user created');
+
+    // Create content creator user
+    await User.create({
+      username: 'content',
+      email: 'content@example.com',
+      password: 'password',
+      role: 'ContentCreator',
+      department: 'Marketing',
+      phone: '+1234567893'
+    });
+    console.log('✅ Content Creator user created');
+
+    // Create HR user
+    await User.create({
+      username: 'hr',
+      email: 'hr@example.com',
+      password: 'password',
+      role: 'HR',
+      department: 'Human Resources',
+      phone: '+1234567894'
+    });
+    console.log('✅ HR user created');
 
     // Create sample inventory
     const sampleItems = [
@@ -52,6 +80,8 @@ const seedDatabase = async () => {
     console.log('  Admin: admin@example.com / password');
     console.log('  Manager: manager@example.com / password');
     console.log('  Staff: staff@example.com / password');
+    console.log('  ContentCreator: content@example.com / password');
+    console.log('  HR: hr@example.com / password');
     
     process.exit(0);
   } catch (error) {

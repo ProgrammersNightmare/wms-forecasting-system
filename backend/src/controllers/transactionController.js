@@ -1,40 +1,65 @@
-const { Transaction, Inventory, User, sequelize } = require('../models');
+const { v4: uuidv4 } = require('uuid');
+const { Transaction, Inventory, User, sequelize } = require('../models');  // Import sequelize here
 
 exports.getAll = async (req, res) => {
   try {
     const transactions = await Transaction.findAll({
       include: [
-        { model: Inventory, attributes: ['name', 'sku'] },
-        { model: User, attributes: ['username'] }
+        { 
+          model: Inventory, 
+          as: 'Inventory',
+          attributes: ['name', 'sku'] 
+        },
+        { 
+          model: User, 
+          as: 'User',
+          attributes: ['username'] 
+        }
       ],
-      order: [['created_at', 'DESC']]
+      order: [['created_at', 'DESC']] 
     });
 
-    const formatted = transactions.map(t => ({
-      id: t.id,
-      inventory_id: t.inventory_id,
-      item_name: t.Inventory.name,
-      sku: t.Inventory.sku,
-      user_id: t.user_id,
-      user_name: t.User.username,
-      type: t.type,
-      quantity: t.quantity,
-      reference: t.reference,
-      notes: t.notes,
-      created_at: t.created_at
-    }));
+    if (!transactions) {
+      return res.json([]);
+    }
+
+    const formatted = transactions.map(t => {
+      const data = t.toJSON();
+      return {
+        id: data.id,
+        inventory_id: data.inventory_id,
+        item_name: data.Inventory?.name || 'Unknown Item',
+        sku: data.Inventory?.sku || 'N/A',
+        user_id: data.user_id,
+        user_name: data.User?.username || 'System',
+        type: data.type,
+        quantity: data.quantity,
+        reference: data.reference,
+        notes: data.notes,
+        receipt_number: data.receipt_number,
+        created_at: data.createdAt || data.created_at
+      };
+    });
 
     res.json(formatted);
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Get transactions error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Server error while fetching transactions', 
+      error: error.message 
+    });
   }
 };
 
 exports.create = async (req, res) => {
-  const transaction = await sequelize.transaction();
+  let transaction;  // This is the Sequelize transaction object
   
   try {
     const { inventory_id, type, quantity, reference, notes } = req.body;
+    
+    // Use imported sequelize, not req.db.sequelize
+    transaction = await sequelize.transaction();
     
     const item = await Inventory.findByPk(inventory_id, { transaction });
     if (!item) {
@@ -53,12 +78,15 @@ exports.create = async (req, res) => {
         return res.status(400).json({ message: 'Insufficient stock' });
       }
       newQuantity = previousQuantity - parseInt(quantity);
+    } else {
+      await transaction.rollback();
+      return res.status(400).json({ message: 'Invalid transaction type. Use IN or OUT' });
     }
 
-    // Update inventory
     await item.update({ quantity: newQuantity }, { transaction });
 
-    // Create transaction record
+    const receiptNumber = `RCP-${uuidv4().split('-')[0].toUpperCase()}`;
+
     const trans = await Transaction.create({
       inventory_id,
       user_id: req.user.id,
@@ -66,6 +94,7 @@ exports.create = async (req, res) => {
       quantity: parseInt(quantity),
       reference,
       notes,
+      receipt_number: receiptNumber,
       previous_quantity: previousQuantity,
       new_quantity: newQuantity
     }, { transaction });
@@ -74,10 +103,63 @@ exports.create = async (req, res) => {
 
     res.status(201).json({
       ...trans.toJSON(),
-      item_name: item.name
+      item_name: item.name,
+      receipt: {
+        number: receiptNumber,
+        date: new Date().toISOString(),
+        item: item.name,
+        sku: item.sku,
+        type,
+        quantity: parseInt(quantity),
+        unit_price: item.unit_price,
+        total_value: parseInt(quantity) * item.unit_price,
+        previous_stock: previousQuantity,
+        new_stock: newQuantity,
+        processed_by: req.user.username
+      }
     });
   } catch (error) {
-    await transaction.rollback();
+    if (transaction) await transaction.rollback();
+    console.error('Create transaction error:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+exports.getReceipt = async (req, res) => {
+  try {
+    const { receiptNumber } = req.params;
+    
+    const transaction = await Transaction.findOne({
+      where: { receipt_number: receiptNumber },
+      include: [
+        { model: Inventory, as: 'Inventory', attributes: ['name', 'sku', 'unit_price'] },
+        { model: User, as: 'User', attributes: ['username'] }
+      ]
+    });
+
+    if (!transaction) {
+      return res.status(404).json({ message: 'Receipt not found' });
+    }
+
+    const data = transaction.toJSON();
+
+    res.json({
+      receipt_number: data.receipt_number,
+      date: data.createdAt || data.created_at,
+      item: data.Inventory?.name || 'Unknown',
+      sku: data.Inventory?.sku || 'N/A',
+      type: data.type,
+      quantity: data.quantity,
+      unit_price: data.Inventory?.unit_price || 0,
+      total_value: data.quantity * (data.Inventory?.unit_price || 0),
+      previous_stock: data.previous_quantity,
+      new_stock: data.new_quantity,
+      reference: data.reference,
+      notes: data.notes,
+      processed_by: data.User?.username || 'Unknown'
+    });
+  } catch (error) {
+    console.error('Get receipt error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };

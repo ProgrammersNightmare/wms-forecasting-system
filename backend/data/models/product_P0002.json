@@ -1,0 +1,20 @@
+{
+  "params": {
+    "p": 1,
+    "d": 0,
+    "q": 1
+  },
+  "lastDate": "2024-01-01",
+  "dataPoints": 3655,
+  "accuracy": {
+    "mape": "384.87",
+    "rmse": "101.41"
+  },
+  "seasonalPattern": {
+    "weeklyPeak": 4,
+    "monthlyPeak": 14,
+    "isWeeklySeasonal": 0.04148128860282294,
+    "isMonthlySeasonal": 0.09653593444746747
+  },
+  "lastTrained": "2026-03-21T19:24:58.209Z"
+}

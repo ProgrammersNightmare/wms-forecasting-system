@@ -17,17 +17,17 @@ export const AddInventory = () => {
   const [errors, setErrors] = useState({})
 
   const validate = () => {
-  const newErrors = {}
-  if (!formData.name.trim()) newErrors.name = 'Name is required'
-  if (!formData.sku.trim()) newErrors.sku = 'SKU is required'
-  // Use isNaN or check against empty string so '0' is allowed
-  if (formData.quantity === '' || formData.quantity < 0) newErrors.quantity = 'Valid quantity required'
-  if (formData.unit_price === '' || formData.unit_price < 0) newErrors.unit_price = 'Valid price required'
-  if (!formData.location.trim()) newErrors.location = 'Location is required'
-  
-  setErrors(newErrors)
-  return Object.keys(newErrors).length === 0
-}
+    const newErrors = {}
+    if (!formData.name.trim()) newErrors.name = 'Name is required'
+    if (!formData.sku.trim()) newErrors.sku = 'SKU is required'
+    // Use isNaN or check against empty string so '0' is allowed
+    if (formData.quantity === '' || formData.quantity < 0) newErrors.quantity = 'Valid quantity required'
+    if (formData.unit_price === '' || formData.unit_price < 0) newErrors.unit_price = 'Valid price required'
+    if (!formData.location.trim()) newErrors.location = 'Location is required'
+    
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -40,7 +40,7 @@ export const AddInventory = () => {
         quantity: parseInt(formData.quantity),
         unit_price: parseFloat(formData.unit_price),
       })
-      navigate('/inventory')
+      navigate('/dashboard/inventory')
     } catch (error) {
       setErrors({ submit: error.response?.data?.message || 'Failed to create item' })
     } finally {
@@ -57,7 +57,7 @@ export const AddInventory = () => {
   return (
     <div className="page-container max-w-4xl mx-auto">
       <button
-        onClick={() => navigate('/inventory')}
+        onClick={() => navigate('/dashboard/inventory')}
         className="glass-button-secondary flex items-center gap-2 mb-6"
       >
         <ArrowLeft size={18} />
@@ -167,7 +167,7 @@ export const AddInventory = () => {
           <div className="flex justify-end gap-4 pt-4 border-t border-white/10">
             <button
               type="button"
-              onClick={() => navigate('/inventory')}
+              onClick={() => navigate('/dashboard/inventory')}
               className="glass-button-secondary"
             >
               Cancel

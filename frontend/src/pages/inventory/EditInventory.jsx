@@ -46,7 +46,6 @@ export const EditInventory = () => {
     const newErrors = {}
     if (!formData.name.trim()) newErrors.name = 'Name is required'
     if (!formData.sku.trim()) newErrors.sku = 'SKU is required'
-    // Use isNaN or check against empty string so '0' is allowed
     if (formData.quantity === '' || formData.quantity < 0) newErrors.quantity = 'Valid quantity required'
     if (formData.unit_price === '' || formData.unit_price < 0) newErrors.unit_price = 'Valid price required'
     if (!formData.location.trim()) newErrors.location = 'Location is required'
@@ -66,7 +65,8 @@ export const EditInventory = () => {
         quantity: parseInt(formData.quantity),
         unit_price: parseFloat(formData.unit_price),
       })
-      navigate('/inventory')
+      // FIXED: Navigate to /dashboard/inventory instead of /inventory
+      navigate('/dashboard/inventory')
     } catch (error) {
       setErrors({ submit: error.response?.data?.message || 'Failed to update item' })
     } finally {
@@ -86,7 +86,8 @@ export const EditInventory = () => {
     return (
       <div className="page-container text-center">
         <p className="text-red-400 mb-4">{errors.fetch}</p>
-        <button onClick={() => navigate('/inventory')} className="glass-button">
+        {/* FIXED: Navigate to /dashboard/inventory */}
+        <button onClick={() => navigate('/dashboard/inventory')} className="glass-button">
           Back to Inventory
         </button>
       </div>
@@ -95,8 +96,9 @@ export const EditInventory = () => {
 
   return (
     <div className="page-container max-w-4xl mx-auto">
+      {/* FIXED: Navigate to /dashboard/inventory */}
       <button
-        onClick={() => navigate('/inventory')}
+        onClick={() => navigate('/dashboard/inventory')}
         className="glass-button-secondary flex items-center gap-2 mb-6"
       >
         <ArrowLeft size={18} />
@@ -200,7 +202,7 @@ export const EditInventory = () => {
           <div className="flex justify-end gap-4 pt-4 border-t border-white/10">
             <button
               type="button"
-              onClick={() => navigate('/inventory')}
+              onClick={() => navigate('/dashboard/inventory')}
               className="glass-button-secondary"
             >
               Cancel

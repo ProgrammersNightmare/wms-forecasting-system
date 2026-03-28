@@ -69,7 +69,7 @@ export const InventoryList = () => {
         </div>
         
         {hasPermission('add_inventory') && (
-          <Link to="/inventory/add" className="glass-button flex items-center gap-2">
+          <Link to="/dashboard/inventory/add" className="glass-button flex items-center gap-2">
             <Plus size={18} />
             Add Item
           </Link>
@@ -133,7 +133,7 @@ export const InventoryList = () => {
                       <div className="flex items-center gap-2">
                         {hasPermission('update_inventory') && (
                           <Link
-                            to={`/inventory/edit/${item.id}`}
+                            to={`/dashboard/inventory/edit/${item.id}`}
                             className="p-2 rounded-lg hover:bg-blue-500/20 text-blue-400 transition-colors"
                           >
                             <Edit2 size={16} />

@@ -47,8 +47,10 @@ export const AuditLogs = () => {
   const fetchLogs = async () => {
     try {
       const response = await auditAPI.getLogs()
-      setLogs(response.data)
-      setFilteredLogs(response.data)
+      // FIXED: Handle both direct array response and { logs: [] } response
+      const logsData = response.data.logs || response.data || []
+      setLogs(logsData)
+      setFilteredLogs(logsData)
     } catch (error) {
       console.error('Failed to fetch audit logs:', error)
     } finally {
